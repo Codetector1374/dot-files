@@ -25,3 +25,21 @@ set smartindent
 
 " Show multicharacter commands as they are being typed
 set showcmd
+
+" --- P4 change description editing -------------------------------------------
+" Detect P4 change forms by their first-line header.
+" Tab inserts a literal tab in column 1 and spaces elsewhere.
+" Enter preserves the leading tab. Other buffers keep their normal settings.
+function! s:P4ChangeIndent() abort
+  if getline(1) !=# '# A Perforce Change Specification.'
+    return
+  endif
+  setlocal expandtab autoindent copyindent nosmartindent nocindent indentexpr= softtabstop=0
+  inoremap <buffer><expr> <Tab> col('.') == 1 ? "\<C-V>\<Tab>" : "\<Tab>"
+endfunction
+
+augroup p4_change_indent
+  autocmd!
+  autocmd BufReadPost * call <SID>P4ChangeIndent()
+augroup END
+" --- End P4 change description editing ---------------------------------------
